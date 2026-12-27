@@ -45,13 +45,28 @@ volatile constexpr PROGMEM const uint8_t cosReleaseDuty[]={COS_RELEASE(0),COS_RE
 //基準時間変数
 uint8_t refMs;
 //演奏楽曲定義ヘッダインクルード
+//#include "yobikomi.h"
+//#include "FFOP.h"
+//#include "FFOPFM.h"
 //#include "FF_Fanfare.h"
+//#include "FF5Battle1.h"
+//#include "SmallWorld.h"
+//#include "SmallWorldFM.h"
+//#include "yobikomiOne.h"
+//#include "idolFM.h"
+//#include "idol.h"
+//#include "polkka.h"
+//#include "railgun.h"
+//#include "test.h"
+//#include "jinmeri.h"
+//#include "tetete.h"
 //#include "sistersNoise.h"
 //#include "grandEscape.h"
 //#include "mother.h"
 //#include "bluebird.h"
 //#include "conan.h"
-#include "seisyunComplex.h"
+//#include "seisyunComplex.h"
+#include "lavi-bavellabion.h"
 //各チャンネルフラッシュアドレスインデックスオフセット
 constexpr uint16_t* beepFreqChAddressOffset[7] = {beepFreqCh0,beepFreqCh1,beepFreqCh2,beepFreqCh3,beepFreqCh4,beepFreqCh5,noiseFreq};
 constexpr uint16_t* beepDurationChAddressOffset[7] = {beepDurationCh0,beepDurationCh1,beepDurationCh2,beepDurationCh3,beepDurationCh4,beepDurationCh5,noiseDuration};
@@ -226,9 +241,9 @@ void loop() { //メインルーチン
           cEnv_ptr->sustainReleaseCount=0;
           if(wDDS[c].isOnlyDetuneDuringSR){
             wDDS[c].outputVolumeDetune = 0;
-          }else{
+          }/*else{
             wDDS[c].outputVolumeDetune = wDDS[c].volumeDetune;
-          }
+          }*/
           if(cEnv_ptr->attackDuration!=0){
             cEnv_ptr->status=ATTACK;
           }else if(cEnv_ptr->decayDuration!=0){
@@ -446,11 +461,12 @@ void loop() { //メインルーチン
         LFO_ptr->nextWaitTimeMs-=LFO_ptr->duration;
         if(!LFO_ptr->mode||!LFO_ptr->isConvergence){
           if(LFO_ptr->mode){
-            if(((uint16_t)(wDDS[c].modularIndexDivide256+LFO_ptr->changeValue))>=(uint16_t)wDDS[c].tempModularIndexDivide256){
+            const uint16_t nextModularIndex = (uint16_t)(wDDS[c].modularIndexDivide256+LFO_ptr->changeValue);
+            if(nextModularIndex>=(uint16_t)wDDS[c].tempModularIndexDivide256){
               wDDS[c].modularIndexDivide256=wDDS[c].tempModularIndexDivide256;
               LFO_ptr->mode=false;
             }else{
-              wDDS[c].modularIndexDivide256=wDDS[c].modularIndexDivide256+LFO_ptr->changeValue;
+              wDDS[c].modularIndexDivide256=nextModularIndex;
             }
           }else{
             if((uint16_t)wDDS[c].modularIndexDivide256>(uint16_t)(LFO_ptr->changeValue+LFO_ptr->lowerValue)){
@@ -1431,7 +1447,7 @@ ISR(TIMER1_COMPA_vect){ //サンプリング基本音声合成、PWMデューテ
        [noiseOperator] "i" (&nDDS.noiseOperator),
        [noiseMode] "i" (&nDDS.mode),
        [noise] "i" (&nDDS.noise)
-      :"r0","r1","r2","r16","r17","r18","r19","r20","r21","r22","r30","r31" //duty 3byte r22:r21:r20
+      :"r0","r1","r2","r16","r17","r18","r19","r20","r21","r22","r30","r31","memory" //duty 3byte r22:r21:r20
   );
 }
 ISR(TIMER2_COMPA_vect){ //基準時間生成
