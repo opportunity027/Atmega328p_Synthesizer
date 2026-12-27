@@ -12,7 +12,7 @@ By writing waveform data from the IDE, the program can operate standalone, enabl
 # Play Demo
 sister's noise  
 https://youtu.be/zvseDD7U9iQ  
-seisyun complex  
+seisyun complex 
 https://youtu.be/yhV-KtOZ11Y 
 lavi bavellabion 
 https://youtu.be/DeAW4eD0wMk 
